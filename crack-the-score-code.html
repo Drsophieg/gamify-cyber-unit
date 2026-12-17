@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crack the Score Code</title>
+<style>
+:root{--bg:#0d1b2a;--panel:#14263a;--ink:#f4f7fb;--muted:#a9b8c9;--line:#2b4766;--acc:#ffb020;--good:#2fbf71;--bad:#ff5a52}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 40px}a{color:#8cc8ff}h1{margin:0 0 4px;font-size:32px}h2{margin-top:0}
+button,input{font:inherit}button{background:var(--acc);color:#1b1200;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700;min-height:46px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}
+input{background:#0b1724;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.mono{font-family:ui-monospace,Consolas,monospace;word-break:break-all}.out{background:#0b1724;border-radius:8px;padding:10px 12px;margin:8px 0}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}.muted{color:var(--muted)}
+.lock[aria-disabled=true]{opacity:.35;pointer-events:none}
+ol li,ul li{margin:4px 0}details{margin-top:10px}summary{cursor:pointer;color:var(--acc)}
+</style></head><body><div class="wrap">
+<p class="muted"><a href="index.html">Back to all materials</a> | <a href="cyber-threat-showdown.html">Game 1: Cyber Threat Showdown</a></p>
+<h1>Crack the Score Code</h1>
+<p class="muted">The ethical hacking extension. You played the game. Now switch roles: can the game's score codes be trusted, or can someone fake a winning score?</p>
+
+<section class="panel">
+<h2>Rules of engagement</h2>
+<p>Ethical hackers always work with written permission and a clear scope. Read and agree before you begin.</p>
+<ol>
+<li>Scope: you may test only the score codes on this page and in Cyber Threat Showdown.</li>
+<li>You may not test, scan, or log in to any other website, account, device, or school system.</li>
+<li>You report everything you find to your teacher. You do not use it to change real grades or scores.</li>
+<li>You stop if your teacher says stop.</li>
+</ol>
+<label class="row"><input type="checkbox" id="agree"> I agree to these rules of engagement.</label>
+</section>
+
+<div id="lab" class="lock" aria-disabled="true">
+<section class="panel">
+<h2>Stage 1: Investigate the checksum (Version 1)</h2>
+<p>Cyber Threat Showdown makes each score code like this:</p>
+<div class="out mono">code = (sum of the letter codes in the TEAM NAME, in capitals, + points) mod 1000</div>
+<p class="muted">Example: each letter has a number code (A = 65, B = 66, space = 32). Add them up, add the points, and keep the last three digits.</p>
+<div class="row"><label>Team name <input id="n1" value="Team Falcon" maxlength="24"></label><label>Points <input id="p1" type="number" value="300" style="width:110px"></label><button id="c1">Make code</button></div>
+<div class="out mono" id="o1"></div>
+<h3>Challenge 1A: forge a score</h3>
+<p>Team Falcon really earned 300 points. Make a valid code that says Team Falcon earned <strong>900</strong>. Test it below.</p>
+<h3>Challenge 1B: find a collision</h3>
+<p>Find a <em>different</em> team name and score that produces the exact same code as Team Falcon with 300 points.</p>
+<div class="row"><label>Team name <input id="vn" maxlength="24"></label><label>Points <input id="vp" type="number" style="width:110px"></label><label>Code <input id="vc" placeholder="SC-000" style="width:120px"></label><button id="v1">Verify</button></div>
+<div class="out" id="vo"></div>
+<details><summary>Debrief for Stage 1</summary><p>The checksum is easy to forge because the method is public and simple, and many different inputs give the same code. A checksum can catch accidental mistakes, but it does not protect <strong>integrity</strong> against someone changing data on purpose.</p></details>
+</section>
+
+<section class="panel">
+<h2>Stage 2: Upgrade to a cryptographic hash (Version 2)</h2>
+<p>Version 2 uses SHA-256, a one-way hash function. Type a message and watch what happens when you change just one character.</p>
+<div class="row" style="flex-direction:column;align-items:stretch"><label>Message A <input id="h1" value="Team Falcon|300"></label><label>Message B <input id="h2" value="Team Falcon|900"></label></div>
+<div class="out mono" id="ho"></div>
+<p>Notice the <strong>avalanche effect</strong>: a tiny change makes a completely different hash, and you cannot work backward from the hash to the message.</p>
+<h3>Challenge 2: can you still forge it?</h3>
+<p>Version 2 score codes are the first 12 characters of SHA-256("TEAM|POINTS"). Make a valid Version 2 code for Team Falcon with 900 points.</p>
+<div class="row"><label>Team name <input id="v2n" value="Team Falcon" maxlength="24"></label><label>Points <input id="v2p" type="number" value="900" style="width:110px"></label><label>Code <input id="v2c" style="width:200px"></label><button id="v2">Verify</button></div>
+<div class="out" id="v2o"></div>
+<details><summary>Debrief for Stage 2</summary><p>Yes, you could forge it, because anyone can run SHA-256 on any message. A plain hash proves data has not <em>changed</em> since the hash was made, but if an attacker can change both the data and the hash, it proves nothing. That is why you check downloads against a hash published on a trusted site.</p></details>
+</section>
+
+<section class="panel">
+<h2>Stage 3: Add a secret key (Version 3)</h2>
+<p>Version 3 uses a keyed hash (HMAC-SHA256). The teacher holds a secret key. Codes are the first 12 characters of HMAC(secret key, "TEAM|POINTS").</p>
+<p class="muted">Teacher: type a secret key where students cannot see it, then click Lock key. The key is never shown or saved.</p>
+<div class="row"><label>Secret key <input id="key" type="password" autocomplete="off"></label><button id="lk">Lock key</button><span id="ks" class="muted"></span></div>
+<div class="row"><label>Team name <input id="k3n" value="Team Falcon" maxlength="24"></label><label>Points <input id="k3p" type="number" value="300" style="width:110px"></label><button id="k3">Teacher: issue code</button></div>
+<div class="out mono" id="k3o"></div>
+<h3>Challenge 3: try to forge a Version 3 code</h3>
+<div class="row"><label>Team name <input id="v3n" value="Team Falcon" maxlength="24"></label><label>Points <input id="v3p" type="number" value="900" style="width:110px"></label><label>Code <input id="v3c" style="width:200px"></label><button id="v3">Verify</button></div>
+<div class="out" id="v3o"></div>
+<details><summary>Debrief for Stage 3</summary><p>Without the secret key, you cannot make a valid code, even though you know exactly how the system works. This is a core idea in cybersecurity: security should depend on protecting the <strong>key</strong>, not on hiding the method. Real systems use keyed hashes and digital signatures to protect integrity and prove who created the data.</p></details>
+</section>
+
+<section class="panel">
+<h2>Final debrief</h2>
+<ol>
+<li>Which part of the CIA triad did each version protect, and how well?</li>
+<li>Why was Version 1 easy to forge, and why was Version 3 hard?</li>
+<li>What did the rules of engagement allow you to do, and what would have made this activity illegal or unethical outside class?</li>
+<li>Where do you see hashing in real life? (Hint: passwords, downloads, file integrity checks.)</li>
+</ol>
+</section>
+</div>
+</div>
+<script>
+// Compact SHA-256 and HMAC-SHA256 (works offline, no libraries)
+function sha256Bytes(bytes){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ const l=bytes.length,bl=((l+9+63)>>6)<<6,m=new Uint8Array(bl);m.set(bytes);m[l]=0x80;const bits=l*8;for(let i=0;i<8;i++)m[bl-1-i]=Math.floor(bits/Math.pow(2,8*i))&255;
+ const w=new Uint32Array(64),r=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let o=0;o<bl;o+=64){for(let i=0;i<16;i++)w[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];
+  for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}
+  let[a,b,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])>>>0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}
+  H=[H[0]+a,H[1]+b,H[2]+c,H[3]+d,H[4]+e,H[5]+f,H[6]+g,H[7]+h].map(x=>x>>>0)}
+ const out=new Uint8Array(32);H.forEach((x,i)=>{out[4*i]=x>>>24;out[4*i+1]=(x>>>16)&255;out[4*i+2]=(x>>>8)&255;out[4*i+3]=x&255});return out}
+const enc=s=>new TextEncoder().encode(s),hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+function sha256(s){return hex(sha256Bytes(enc(s)))}
+function hmac256(key,msg){let k=enc(key);if(k.length>64)k=sha256Bytes(k);const kp=new Uint8Array(64);kp.set(k);const ip=kp.map(x=>x^0x36),op=kp.map(x=>x^0x5c),m=enc(msg);
+ const a=new Uint8Array(64+m.length);a.set(ip);a.set(m,64);const ih=sha256Bytes(a);const b=new Uint8Array(96);b.set(op);b.set(ih,64);return hex(sha256Bytes(b))}
+
+const $=id=>document.getElementById(id);
+const sum=n=>{let s=0;for(const ch of n.toUpperCase())s+=ch.charCodeAt(0);return s};
+const v1=(n,p)=>'SC-'+String(((sum(n)+p)%1000+1000)%1000).padStart(3,'0');
+const v2=(n,p)=>sha256(n.trim().toUpperCase()+'|'+p).slice(0,12);
+let KEY=null;const v3=(n,p)=>hmac256(KEY,n.trim().toUpperCase()+'|'+p).slice(0,12);
+const say=(el,ok,msg)=>{el.innerHTML='';const s=document.createElement('span');s.className=ok?'ok':'no';s.textContent=ok?'Accepted. ':'Rejected. ';el.append(s,document.createTextNode(msg))};
+$('agree').onchange=e=>$('lab').setAttribute('aria-disabled',!e.target.checked);
+$('c1').onclick=()=>{const n=$('n1').value,p=Math.round(+$('p1').value||0);$('o1').textContent=`Letters add to ${sum(n)}. ${sum(n)} + ${p} = ${sum(n)+p}. Last three digits: ${v1(n,p)}`};
+$('v1').onclick=()=>{const n=$('vn').value,p=Math.round(+$('vp').value||0),c=$('vc').value.trim().toUpperCase();const ok=n&&c===v1(n,p);
+ let extra='';if(ok){if(n.trim().toUpperCase()==='TEAM FALCON'&&p===900)extra=' You forged a 900-point score for Team Falcon. Challenge 1A complete.';else if(v1(n,p)===v1('Team Falcon',300)&&!(n.trim().toUpperCase()==='TEAM FALCON'&&p===300))extra=' Same code as Team Falcon with 300 points: that is a collision. Challenge 1B complete.'}
+ say($('vo'),ok,ok?'The system believes this score.'+extra:'That code does not match the team name and points.')};
+const hs=()=>{const a=sha256($('h1').value),b=sha256($('h2').value);let same=0;for(let i=0;i<64;i++)if(a[i]===b[i])same++;$('ho').textContent='';$('ho').append('A: '+a,document.createElement('br'),'B: '+b,document.createElement('br'),`Matching positions: ${same} of 64 (random chance is about 4).`)};
+$('h1').oninput=$('h2').oninput=hs;hs();
+$('v2').onclick=()=>{const n=$('v2n').value,p=Math.round(+$('v2p').value||0),c=$('v2c').value.trim().toLowerCase();say($('v2o'),c===v2(n,p),c===v2(n,p)?'Valid Version 2 code. Anyone who knows the method can make one.':'Not a match. Hint: use Stage 2 to hash "TEAM FALCON|900" in capitals and copy the first 12 characters.')};
+$('lk').onclick=()=>{const k=$('key').value;if(k.length<6){$('ks').textContent='Use at least 6 characters.';return}KEY=k;$('key').value='';$('ks').textContent='Key locked for this session.'};
+$('k3').onclick=()=>{if(!KEY){$('k3o').textContent='Lock a secret key first.';return}const n=$('k3n').value,p=Math.round(+$('k3p').value||0);$('k3o').textContent=`${n} | ${p} points | code ${v3(n,p)}`};
+$('v3').onclick=()=>{if(!KEY){$('v3o').textContent='The teacher needs to lock a secret key first.';return}const n=$('v3n').value,p=Math.round(+$('v3p').value||0),c=$('v3c').value.trim().toLowerCase();say($('v3o'),c===v3(n,p),c===v3(n,p)?'Valid code. Only someone with the key could make this.':'Not a valid code. Without the secret key, there is no practical way to make one.')};
+</script></body></html>
